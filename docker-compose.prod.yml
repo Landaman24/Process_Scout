@@ -1,0 +1,15 @@
+# Production overrides for the VPS. The server's .env sets
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml
+# so every `docker compose` command in /opt/processscout includes this file, and
+# `git pull --ff-only && docker compose up -d --build frontend` publishes a new frontend.
+# Locally (no COMPOSE_FILE) the frontend stays the Vite dev server with hot reload.
+services:
+  frontend:
+    # A static build served by nginx, never the Vite dev server (security review 2026-12-13).
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+    environment: !reset {}
+    volumes: !reset []
+    ports: !override
+      - "127.0.0.1:5273:80"   # only the host's nginx reaches it
